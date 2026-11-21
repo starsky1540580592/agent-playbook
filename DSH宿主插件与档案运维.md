@@ -112,3 +112,16 @@ pwsh -NoProfile -File '{{LOCAL_PATH}}' -Path '{{LOCAL_PATH}}' -AllowRoot '{{LOCA
 ```
 
 **将来若要重建回滚能力**：用 `icacls <工作区> /save <新json> /t` 做一次基线快照，**存进工作区内**（如 `_backups/acl-<日期>/`）而不是工作区外的临时目录——这次丢的根因就是存到了会被清理的地方。
+
+## 八、能力/工具自查（2026-11-06 定，防"查不到自身工具"）
+
+**症状**：反复调 `ops_discover_tools` 查 `powershell`/`shell`，一律返回 `No allowed, implemented capability matched`，于是误判"我没有 shell 能力"，甚至把判断外包给用户。
+
+**根因**：`ops_discover_tools` 是 **OPS 文件能力子集发现器**，只索引 `ops_glob` / `ops_inspect_local_file` / `ops_write_file` / `ops_read_pdf` 这类 OPS 工具；**`pwsh` / `bash` 是一等公民执行工具，不在它的索引范围**。问它"有没有 pwsh"永远是空结果，**空结果 ≠ 不存在**。本机确有 `pwsh` 工具（走 PowerShell 5.1，见第六点五节）。
+
+**正确顺序（负面结论出口前必须走完）**：
+1. **先读自己的工具定义清单**——`pwsh`/`read`/`ops_*` 等在函数清单里白纸黑字，这是主证据；
+2. 拿不准就**零成本实测**一次（如 `echo ok`），用事实判断，别用间接信号；
+3. **禁止**拿 `ops_discover_tools` 的空结果当"我没有此能力"的证据，也**禁止**把"我做不到"外包给用户替我跑。
+
+**注意区分两件事**：宿主**有**某工具 ≠ 本会话的 agent **被授予**该工具（可能被 tool-policy 裁剪）。宿主客观存在是一回事，本会话实际能调到什么入口是另一回事，两者都要各自核实，不能互相顶替。
