@@ -36,7 +36,7 @@
 
 ## 四、兼容性判定与现状（2026-10-22 快照）
 
-判定某版本是否兼容：看它 `peerDependencies` 里 `@deepseek-ai/dsh-*` 的范围是否含 `0.2.1-rc.2`。
+判定某版本是否兼容：看它 `peerDependencies` 里 `@deepseek-ai/dsh-*` 的范围是否覆盖**当前宿主版本**。**宿主现状（2026-11-21 实测）：`0.2.2-rc.3`**（注册表 DisplayVersion 与 app.asar 内 package.json 双源确认），官方最新 release 为 `dsh-v0.2.2-rc.5`（atomic-write 等核心包 rc.3→rc.5 blob 一致，零改动）。基线曾是 `0.2.1-rc.2`——下表的 rc.2 记录是历史快照，不再更新；新插件判定一律对 `0.2.2-rc.3` 做。
 
 两个常踩的坑：
 - **别把 `@deepseek-ai/cordis`（cordis 4.x，另一个包）当宿主版本**；
